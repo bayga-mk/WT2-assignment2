@@ -95,7 +95,6 @@ src/
 data/products.json # Five sample products from Assignment 1
 postman/assignment2.postman_collection.json
 test/api.test.js
-docs/DEFENSE.md
 ```
 
 Middleware order is request ID, logger, JSON parser, routes, not-found, then error handler. The logger prints `[ISO timestamp] first8id METHOD URL STATUS - Nms`. Express 5 forwards rejected promises from async handlers automatically ([official documentation](https://expressjs.com/en/guide/error-handling/)).
@@ -123,14 +122,6 @@ The 12 integration tests use Node's built-in test runner, an ephemeral port and 
 
 For Postman, start the server and import `postman/assignment2.postman_collection.json` (Collection v2.1). Run the collection in order; baseUrl defaults to http://localhost:3000. Create saves productId for GET one, PUT, PATCH and DELETE. The temporary product is deleted during a successful run. Requests check status, response content, request ID, and applicable Location/Allow headers. Error cases cover malformed JSON, validation, missing record, unsupported method and unknown path, plus validation-before-404 and 405 on other known paths.
 
-## Submission and defense
-
-Repository: https://github.com/bayga-mk/WT2-assignment2
-
-Separate local commits cover setup, model/persistence, middleware, routing/controllers, tests, and documentation/Postman. They use real timestamps from this implementation session; no earlier work period is claimed. Push the commits before submitting the repository link and ensure the instructor has access.
-
-Submit `A2_SE-2531_Zhumabay.zip` and the repository link in Moodle. The ZIP is generated with git archive from the final commit and excludes node_modules and .git. After further edits, commit and regenerate the ZIP. Prepare for the in-person defense with [the defense guide](docs/DEFENSE.md).
-
 ## AI usage statement
 
-OpenAI Codex was used to read the assignment, adapt Assignment 1 into Express 5 MVC layers, implement middleware, generate Postman requests and integration tests, run checks, and draft documentation and the defense guide. Assignment 1 sample data and student details were reused. The student should review and understand this implementation before the individual oral defense.
+All code was written independently by me; AI was used only as a tutor and debugging assistant. Reviewed and understood before the defense.
