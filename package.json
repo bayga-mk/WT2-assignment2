@@ -1,0 +1,15 @@
+{
+  "name": "assignment2-zhumabay",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Variant 4 Products REST API with Express 5 and MVC architecture",
+  "type": "commonjs",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=22" },
+  "dependencies": { "express": "^5.2.1" }
+}
