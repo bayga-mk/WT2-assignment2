@@ -1,0 +1,487 @@
+{
+  "info": {
+    "name": "Assignment 2 - Baygali Zhumabay - Products",
+    "description": "Run in order with the API running. Creates and deletes one temporary product, then tests error cases.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "productId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "createdAt",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - API information",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Request ID is a UUID', function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/); });",
+              "pm.test('Student and variant', function () { const d = pm.response.json().data; pm.expect(d.fullName).to.eql('Baygali Zhumabay'); pm.expect(d.group).to.eql('SE-2531'); pm.expect(d.variant).to.eql(4); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - List products",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/products"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Request ID is a UUID', function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/); });",
+              "pm.test('List envelope and samples', function () { const b = pm.response.json(); pm.expect(b.count).to.eql(b.data.length); pm.expect(b.count).to.be.at.least(5); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Filter by category",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/products?category=ELECTRONICS"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Request ID is a UUID', function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/); });",
+              "pm.test('Exact case-insensitive filter', function () { const b = pm.response.json(); pm.expect(b.count).to.eql(b.data.length); pm.expect(b.count).to.be.above(0); b.data.forEach(function (p) { pm.expect(p.category.toLowerCase()).to.eql('electronics'); }); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Create product",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/products",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Postman Keyboard\",\n  \"category\": \"electronics\",\n  \"price\": 25,\n  \"inStock\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+              "pm.test('Request ID is a UUID', function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/); });",
+              "const created = pm.response.json().data; pm.collectionVariables.set('productId', created.id); pm.collectionVariables.set('createdAt', created.createdAt);",
+              "pm.test('Created product and Location', function () { pm.expect(created.name).to.eql('Postman Keyboard'); pm.expect(created.price).to.eql(25); pm.expect(pm.response.headers.get('Location')).to.eql('/api/products/' + created.id); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Get created product",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/products/{{productId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Request ID is a UUID', function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/); });",
+              "pm.test('Correct product', function () { pm.expect(pm.response.json().data.id).to.eql(pm.collectionVariables.get('productId')); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Replace product",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/products/{{productId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Postman Keyboard Pro\",\n  \"category\": \"electronics\",\n  \"price\": 35\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Request ID is a UUID', function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/); });",
+              "pm.test('PUT replaces optional fields', function () { const d = pm.response.json().data; pm.expect(d.name).to.eql('Postman Keyboard Pro'); pm.expect(d).not.to.have.property('inStock'); pm.expect(d.createdAt).to.eql(pm.collectionVariables.get('createdAt')); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Patch product",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/products/{{productId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"price\": 30,\n  \"inStock\": false\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Request ID is a UUID', function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/); });",
+              "pm.test('PATCH preserves other fields', function () { const d = pm.response.json().data; pm.expect(d.name).to.eql('Postman Keyboard Pro'); pm.expect(d.price).to.eql(30); pm.expect(d.inStock).to.eql(false); pm.expect(d.id).to.eql(pm.collectionVariables.get('productId')); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - Delete product",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/products/{{productId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 204', function () { pm.response.to.have.status(204); });",
+              "pm.test('Request ID is a UUID', function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/); });",
+              "pm.test('Empty response', function () { pm.expect(pm.response.text()).to.eql(''); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - Invalid JSON",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/products",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Request ID is a UUID', function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/); });",
+              "pm.test('Error envelope', function () { const e = pm.response.json().error; pm.expect(e.status).to.eql(pm.response.code); pm.expect(e.message).to.eql(\"Invalid JSON in request body\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - Validation error",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/products",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"\",\n  \"category\": 7,\n  \"price\": -1,\n  \"inStock\": \"yes\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Request ID is a UUID', function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/); });",
+              "pm.test('Error envelope', function () { const e = pm.response.json().error; pm.expect(e.status).to.eql(pm.response.code); pm.expect(e.message).to.eql(\"Validation failed\"); });",
+              "pm.test('All four problems listed', function () { pm.expect(pm.response.json().error.details).to.have.lengthOf(4); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 - Record not found",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/products/{{productId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 404', function () { pm.response.to.have.status(404); });",
+              "pm.test('Request ID is a UUID', function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/); });",
+              "pm.test('Error envelope', function () { const e = pm.response.json().error; pm.expect(e.status).to.eql(pm.response.code); pm.expect(e.message).to.eql(\"Product not found\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 - Unsupported collection method",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": "{{baseUrl}}/api/products"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 405', function () { pm.response.to.have.status(405); });",
+              "pm.test('Request ID is a UUID', function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/); });",
+              "pm.test('Error envelope', function () { const e = pm.response.json().error; pm.expect(e.status).to.eql(pm.response.code); pm.expect(e.message).to.eql(\"Method not allowed\"); });",
+              "pm.test('Allow header', function () { pm.expect(pm.response.headers.get('Allow')).to.eql('GET, POST'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 - Unknown path",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/not-a-route"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 404', function () { pm.response.to.have.status(404); });",
+              "pm.test('Request ID is a UUID', function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/); });",
+              "pm.test('Error envelope', function () { const e = pm.response.json().error; pm.expect(e.status).to.eql(pm.response.code); pm.expect(e.message).to.eql(\"Route not found\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 - PUT validation before lookup",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/products/missing-id",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Request ID is a UUID', function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/); });",
+              "pm.test('Error envelope', function () { const e = pm.response.json().error; pm.expect(e.status).to.eql(pm.response.code); pm.expect(e.message).to.eql(\"Validation failed\"); });",
+              "pm.test('Three missing required fields', function () { pm.expect(pm.response.json().error.details).to.have.lengthOf(3); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 - PATCH validation before lookup",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/products/missing-id",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"price\": -1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Request ID is a UUID', function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/); });",
+              "pm.test('Error envelope', function () { const e = pm.response.json().error; pm.expect(e.status).to.eql(pm.response.code); pm.expect(e.message).to.eql(\"Validation failed\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 - Unsupported item method",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/api/products/missing-id"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 405', function () { pm.response.to.have.status(405); });",
+              "pm.test('Request ID is a UUID', function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/); });",
+              "pm.test('Error envelope', function () { const e = pm.response.json().error; pm.expect(e.status).to.eql(pm.response.code); pm.expect(e.message).to.eql(\"Method not allowed\"); });",
+              "pm.test('Allow header', function () { pm.expect(pm.response.headers.get('Allow')).to.eql('GET, PUT, PATCH, DELETE'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 - Unsupported info method",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 405', function () { pm.response.to.have.status(405); });",
+              "pm.test('Request ID is a UUID', function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/); });",
+              "pm.test('Error envelope', function () { const e = pm.response.json().error; pm.expect(e.status).to.eql(pm.response.code); pm.expect(e.message).to.eql(\"Method not allowed\"); });",
+              "pm.test('Allow header', function () { pm.expect(pm.response.headers.get('Allow')).to.eql('GET'); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
